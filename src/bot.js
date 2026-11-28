@@ -489,10 +489,7 @@ function settingsKb(s) {
     .text(s.online ? '🟢 Онлайн' : '🔴 Оффлайн', 's:online')
     .text('🎁 Реф. %', 's:ref')
     .row()
-    .text('📇 Оператор', 's:op')
-    .row()
-    .text('📣 Канал', 's:ch')
-    .text('💬 Чат', 's:chat')
+    .text('👤 Админ', 's:op')
     .row()
     .text('↩️ Назад', 'm:home');
 }
@@ -522,7 +519,7 @@ function settingsText(s) {
     `\n🌐 <b>Сети выплаты:</b>\n${nets}\n` +
     `\n🎁 Реферальный процент: <b>${s.refPercent}%</b>\n` +
     `Статус: ${s.online ? '🟢 Онлайн' : '🔴 Оффлайн'}\n` +
-    `📇 ${esc(s.operator)} · 📣 ${esc(s.channel)}\n💬 ${esc(s.chat)}`
+    `👤 Админ: ${esc(s.operator)}`
   );
 }
 
@@ -554,7 +551,7 @@ async function linksMenu(ctx, edit = true) {
     `🔗 <b>Ссылки</b>\n\n` +
     `🌐 Сайт обменника:\n${esc(url)}\n\n` +
     `Адрес определяется автоматически при первом открытии сайта и сразу прописывается в кнопку меню Telegram.\n\n` +
-    `📇 Оператор: ${esc(s.operator)}\n📣 Канал: ${esc(s.channel)}\n💬 Чат: ${esc(s.chat)}`;
+    `👤 Админ: ${esc(s.operator)}`;
   const kb = new InlineKeyboard().text('↩️ Назад', 'm:home');
   if (edit) await ctx.editMessageText(text, { parse_mode: 'HTML', reply_markup: kb }).catch(() => {});
   else await ctx.reply(text, { parse_mode: 'HTML', reply_markup: kb });
@@ -596,9 +593,7 @@ async function promosMenu(ctx, edit = true) {
 
 const SET_FIELDS = {
   ref: { label: 'реферальный процент (например 1)', num: true, key: 'refPercent' },
-  op: { label: 'юзернейм оператора (например @operator)' },
-  ch: { label: 'ссылку на канал' },
-  chat: { label: 'ссылку на чат' },
+  op: { label: 'юзернейм админа (например @pricelex)' },
 };
 
 // Скидка (а значит и курс) настраивается для КАЖДОЙ карты отдельно.

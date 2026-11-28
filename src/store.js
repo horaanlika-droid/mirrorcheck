@@ -84,9 +84,8 @@ const defaults = () => {
     rateSource: 'manual',
     online: true,
     refPercent: 1,
-    operator: '@VEGA_obmen',
-    channel: 'https://t.me/VEGA_Official_65',
-    chat: 'https://t.me/+tY5b6RUJ0xUwNmNh',
+    // Единственный публичный внешний контакт — админ. Канал и чат поддержки удалены.
+    operator: '@pricelex',
     textOverrides: {},
     ticker: [...DEFAULT_TICKER],
     tickerEnabled: true,
@@ -146,6 +145,13 @@ function load() {
         db.promoSeq = db.promos.reduce((m, p) => Math.max(m, Number(p && p.id) || 0), 0) + 1;
       }
       delete db.settings.announcement; // the site announcement was removed
+      // Контакты сведёны к одному — админ t.me/pricelex: канал и чат поддержки
+      // удалены, ссылки больше нигде не показываются и не отдаются наружу.
+      delete db.settings.channel;
+      delete db.settings.chat;
+      if (!db.settings.operator || db.settings.operator === '@VEGA_obmen') {
+        db.settings.operator = '@pricelex';
+      }
       if (!db.settings.enabled || typeof db.settings.enabled !== 'object') {
         db.settings.enabled = defaults().settings.enabled;
       } else {
@@ -223,6 +229,8 @@ function load() {
       for (const [uid, u] of Object.entries(db.users || {})) {
         if (u && u.anonymous === undefined) u.anonymous = /^(web_|tgweb_)/.test(uid);
       }
+      // Миграции применяются к in-memory объекту — сразу сохраняем их на диск.
+      save();
       return;
     }
   } catch (e) {
@@ -266,14 +274,11 @@ function publicSettings() {
     online: !!s.online,
     refPercent: s.refPercent,
     operator: s.operator,
-    channel: s.channel,
-    chat: s.chat,
     ticker: normalizeLines(s.ticker, DEFAULT_TICKER),
     tickerEnabled: s.tickerEnabled !== false,
     marquee: normalizeLines(s.marquee, DEFAULT_MARQUEE),
     marqueeEnabled: s.marqueeEnabled !== false,
     blockOrder: normalizeBlockOrder(s.blockOrder),
-    publicUrl: s.publicUrl,
     botUsername: s.botUsername,
     // Для профиля: доступен ли анонимный вход и какой бот выдаёт код привязки.
     privacy: {

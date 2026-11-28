@@ -456,7 +456,6 @@ function createApp() {
     const s = store.get().settings;
     const on = (key) => currencies.isEnabled(s, key);
     return {
-      chat: s.chat,
       usdtUsd: s.usdtUsd,
       btcUsd: currencies.btcUsdQuote(s.btcUsd) || 95000,
       cardFees: Object.fromEntries(currencies.GIFT_KEYS.map((key) => [key, currencies.feeOf(s, key)])),
@@ -603,7 +602,7 @@ function createApp() {
   const DIRECTION_KEYS = currencies.list().map((p) => p.key);
   const feeValue = (v) => (Number.isFinite(Number(v)) && Number(v) >= 0 && Number(v) <= 50 ? Number(v) : null);
 
-  // Админ: частичное обновление настроек (направления, курсы карт, чат, приём заявок).
+  // Админ: частичное обновление настроек (направления, курсы карт, приём заявок).
   app.post('/api/admin/settings', async (req, res) => {
     const a = needAuth(req, res);
     if (!a) return;
@@ -647,14 +646,6 @@ function createApp() {
     if (body.online !== undefined) {
       if (typeof body.online !== 'boolean') return res.status(400).json({ error: 'online: только true или false' });
       openTrading = body.online;
-    }
-    // 4) Ссылка на чат
-    if (body.chat !== undefined) {
-      const chat = String(body.chat || '').trim().slice(0, 300);
-      if (chat.length < 8 || !(chat.startsWith('https://') || /^@[A-Za-z0-9_]{5,32}$/.test(chat))) {
-        return res.status(400).json({ error: 'Укажите ссылку t.me/… или юзернейм @…' });
-      }
-      patch.chat = chat;
     }
     // 5) Бегущие строки и порядок блоков
     if (body.ticker !== undefined) {
@@ -738,7 +729,7 @@ function createApp() {
       if (patch.enabled) {
         s.enabled = { ...(s.enabled || {}), ...patch.enabled };
       }
-      for (const key of ['chat', 'online', 'ticker', 'tickerEnabled', 'marquee', 'marqueeEnabled', 'btcUsd']) {
+      for (const key of ['online', 'ticker', 'tickerEnabled', 'marquee', 'marqueeEnabled', 'btcUsd']) {
         if (patch[key] !== undefined) s[key] = patch[key];
       }
       if (networkFeesPatch) {
@@ -765,21 +756,6 @@ function createApp() {
       announced = (results && results[0] && results[0].sent) || 0;
     }
     res.json({ settings: store.publicSettings(), admin: adminSettingsBlock(), announced });
-  });
-
-  // Admin: changing the chat link — instantly visible to everyone on the site and in the app.
-  app.post('/api/admin/settings/chat', (req, res) => {
-    const a = needAuth(req, res);
-    if (!a) return;
-    if (!isAdminRequest(req)) {
-      return res.status(403).json({ error: 'Только для оператора Pricelex Worldwide' });
-    }
-    const chat = String(req.body?.chat || '').trim().slice(0, 300);
-      if (chat.length < 8 || !(chat.startsWith('https://') || /^@[A-Za-z0-9_]{5,32}$/.test(chat))) {
-      return res.status(400).json({ error: 'Укажите ссылку t.me/… или юзернейм @… (например https://t.me/+abc или @support_team)' });
-    }
-    store.mutate((db) => { db.settings.chat = chat; });
-    res.json({ settings: store.publicSettings() });
   });
 
   app.get('/api/me', (req, res) => {
@@ -1263,7 +1239,6 @@ function createApp() {
   // иначе любой посетитель мог подтверждать чужие выплаты.
   if (!config.botToken) {
     app.use('/api/admin', (req, res, next) => {
-      if (req.path === '/settings/chat') return next();
       if (!isAdminRequest(req)) return res.status(403).json({ error: 'Только для оператора Pricelex Worldwide' });
       next();
     });
@@ -1318,6 +1293,8 @@ function createApp() {
 
   app.get('/health', (_req, res) => res.json({ ok: true, name: 'Pricelex Worldwide' }));
   app.use(express.static(publicDir));
+  // Неизвестные /api/* — это ошибка, а не страница приложения: HTML наружу не отдаём.
+  app.use('/api', (_req, res) => res.status(404).json({ error: 'Не найдено' }));
   app.use((req, res) => res.sendFile(indexFile));
 
   return app;
