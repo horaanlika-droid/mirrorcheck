@@ -2053,7 +2053,8 @@
     ].filter(Boolean).join(' · ');
     const doneOrders = S.orders.filter((o) => o.status === 'completed');
     const volume = doneOrders.reduce((sum, o) => sum + Number(o.units || 0), 0);
-    const opLink = 'https://t.me/' + String(s.operator || '').replace(/^@/, '');
+    const opHandle = String(s.operator || '@pricelex').replace(/^@/, '') || 'pricelex';
+    const opLink = 'https://t.me/' + opHandle;
     const profileBlocks = {
       profileHead: `
         <div class="profile-block" data-block="profileHead" data-block-section="profile" style="margin-bottom:12px">
@@ -2076,9 +2077,7 @@
         <div class="card profile-block" data-block="profileContacts" data-block-section="profile" style="margin-bottom:12px">
           <div class="card-title">Связаться с нами</div>
           <div class="contacts">
-            <a class="contact" href="${esc(opLink)}" target="_blank" rel="noopener"><span class="ci">🧩</span><span>Оператор<small>${esc(s.operator)}</small></span></a>
-            <a class="contact" href="${esc(s.channel)}" target="_blank" rel="noopener"><span class="ci">📣</span><span>Официальный канал<small>новости и курсы</small></span></a>
-            <a class="contact" href="${esc(s.chat)}" target="_blank" rel="noopener"><span class="ci">💬</span><span>Чат поддержки<small>отвечаем быстро</small></span></a>
+            <a class="contact" href="${esc(opLink)}" target="_blank" rel="noopener"><span class="ci">👤</span><span>Админ<small>t.me/${esc(opHandle)}</small></span></a>
           </div>
           <button class="btn btn-ghost" style="margin-top:10px" id="goSupport">${ICONS.chat}<span>Открыть чат поддержки</span></button>
         </div>`,
@@ -2274,9 +2273,6 @@
     renderAdminFees();
     renderAdminPayouts();
     $('#admGiftErr').textContent = '';
-    // Чат
-    $('#admChatLink').value = A.chat || '';
-    $('#admChatErr').textContent = '';
     // Предпросмотр промокода зависит от актуального курса
     updateAdminPromoPreview();
     renderAdminBlocks();
@@ -3395,15 +3391,6 @@
         btn.disabled = false;
       }
     });
-    $('#admChatLink').addEventListener('input', () => { $('#admChatErr').textContent = ''; });
-    $('#admChatSave').addEventListener('click', (e) => {
-      e.currentTarget.disabled = true;
-      haptic('medium');
-      const chat = ($('#admChatLink').value || '').trim();
-      saveAdmin({ chat }, $('#admChatErr'), 'Ссылка на чат сохранена — уже видна всем ✅')
-        .finally(() => { $('#admChatSave').disabled = false; });
-    });
-
     // Блоки: перемещение прямо на экране и сброс
     const layoutToggle = $('#admLayoutToggle');
     if (layoutToggle) layoutToggle.addEventListener('click', () => { haptic('light'); enableLayoutEdit(); });

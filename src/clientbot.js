@@ -560,7 +560,7 @@ function infoScreen(ctx) {
     `ℹ️ <b>Pricelex Worldwide | Official</b>\n\n` +
     `Моментальный вывод без комиссии — USDT (BEP-20); также доступны Bitcoin (BTC), TRC-20, ERC-20 и TON по комиссии сети:\n${rateListText()}\n\n` +
     `Статус: ${s.online ? '🟢 Онлайн' : '🔴 Оффлайн'}\n\n` +
-    `📇 Оператор: ${esc(s.operator)}\n📣 Канал: ${esc(s.channel)}\n💬 Чат: ${esc(s.chat)}`,
+    `👤 Админ: ${esc(s.operator)}`,
     backMenuKb());
 }
 
